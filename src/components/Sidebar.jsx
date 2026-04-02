@@ -1,7 +1,7 @@
 import React from 'react';
 import { LayoutDashboard, ReceiptText, PieChart as PieChartIcon, Settings, LogOut, Wallet } from 'lucide-react';
 
-const Sidebar = ({ activeTab, setActiveTab }) => {
+const Sidebar = ({ activeTab, setActiveTab, isMobileOpen, setIsMobileOpen }) => {
   const menuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'transactions', label: 'Transactions', icon: ReceiptText },
@@ -9,10 +9,13 @@ const Sidebar = ({ activeTab, setActiveTab }) => {
   ];
 
   return (
-    <aside className="sidebar glass-card">
+    <aside className={`sidebar glass-card ${isMobileOpen ? 'mobile-open' : ''}`}>
       <div className="sidebar-logo">
         <Wallet className="text-primary" size={28} />
         <span className="logo-text">FinancePro</span>
+        {isMobileOpen && (
+          <button className="close-btn" onClick={() => setIsMobileOpen(false)}>✕</button>
+        )}
       </div>
       
       <nav className="sidebar-nav">
@@ -52,6 +55,8 @@ const Sidebar = ({ activeTab, setActiveTab }) => {
           padding: 24px;
           position: sticky;
           top: 20px;
+          z-index: 1000;
+          transition: all 0.3s ease;
         }
         
         .sidebar-logo {
@@ -60,6 +65,18 @@ const Sidebar = ({ activeTab, setActiveTab }) => {
           gap: 12px;
           margin-bottom: 40px;
           padding-left: 8px;
+          position: relative;
+        }
+
+        .close-btn {
+          position: absolute;
+          right: 0;
+          top: 50%;
+          transform: translateY(-50%);
+          background: none;
+          color: var(--text-primary);
+          font-size: 1.5rem;
+          padding: 8px;
         }
         
         .logo-text {
@@ -105,6 +122,24 @@ const Sidebar = ({ activeTab, setActiveTab }) => {
           flex-direction: column;
           gap: 8px;
           padding-top: 20px;
+        }
+
+        @media (max-width: 1024px) {
+          .sidebar {
+            position: fixed;
+            left: -300px;
+            top: 0;
+            bottom: 0;
+            margin: 0;
+            height: 100vh;
+            border-radius: 0;
+            background: var(--bg-sidebar);
+            box-shadow: 10px 0 30px rgba(0,0,0,0.5);
+          }
+
+          .sidebar.mobile-open {
+            left: 0;
+          }
         }
       `}</style>
     </aside>

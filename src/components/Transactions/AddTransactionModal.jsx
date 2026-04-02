@@ -315,6 +315,27 @@ const AddTransactionModal = ({ isOpen, onClose, editingTransaction }) => {
               border: none;
               cursor: pointer;
             }
+
+            @media (max-width: 480px) {
+              .form-row {
+                flex-direction: column;
+                gap: 20px;
+              }
+              
+              .modal-container {
+                padding: 24px 16px;
+                gap: 16px;
+              }
+
+              .modal-footer {
+                flex-direction: column-reverse;
+              }
+
+              .modal-footer button {
+                width: 100%;
+                justify-content: center;
+              }
+            }
           `}</style>
         </motion.div>
       )}

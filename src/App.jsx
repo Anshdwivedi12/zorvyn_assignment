@@ -6,6 +6,7 @@ import Charts from './components/Dashboard/Charts';
 import TransactionList from './components/Transactions/TransactionList';
 import AddTransactionModal from './components/Transactions/AddTransactionModal';
 import InsightsPanel from './components/Insights/InsightsPanel';
+import NotificationSystem from './components/NotificationSystem';
 import { useDashboard } from './context/DashboardContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import './App.css';
@@ -14,6 +15,7 @@ function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingTransaction, setEditingTransaction] = useState(null);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   
   const { stats, role, isLoading } = useDashboard();
 
@@ -98,10 +100,22 @@ function App() {
 
   return (
     <div className="app-container">
-      <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
+      <NotificationSystem />
+      <Sidebar 
+        activeTab={activeTab} 
+        setActiveTab={(tab) => {
+          setActiveTab(tab);
+          setIsMobileMenuOpen(false);
+        }} 
+        isMobileOpen={isMobileMenuOpen}
+        setIsMobileOpen={setIsMobileMenuOpen}
+      />
       
       <main className="main-content">
-        <Header activeTab={activeTab} />
+        <Header 
+          activeTab={activeTab} 
+          onMenuClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+        />
         
         <div className="content-area">
           {renderContent()}
@@ -131,6 +145,7 @@ function App() {
           padding: 0 40px 40px;
           height: 100vh;
           overflow-y: auto;
+          position: relative;
         }
         
         .content-area {
@@ -154,13 +169,19 @@ function App() {
         
         @media (max-width: 1024px) {
           .app-container {
-            flex-direction: column;
+            flex-direction: row; /* Keep sidebar side-by-side but hidden/overlayed if needed */
           }
           
           .main-content {
-            padding: 0 20px 20px;
-            height: auto;
-            overflow-y: visible;
+            padding: 0 20px 80px;
+            height: 100vh;
+            overflow-y: auto;
+          }
+        }
+
+        @media (max-width: 768px) {
+          .main-content {
+            padding: 0 16px 80px;
           }
         }
       `}</style>

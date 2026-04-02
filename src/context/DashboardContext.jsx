@@ -10,6 +10,9 @@ export const useDashboard = () => {
   return context;
 };
 
+// Notification Toast System
+const NOTIFICATION_TIMEOUT = 5000;
+
 // Updated Indian Initial Mock Data
 const INITIAL_TRANSACTIONS = [
   { id: '1', date: '2024-03-25', amount: 85000, category: 'Salary', type: 'income', description: 'Monthly Payroll - Ansh Dwivedi' },
@@ -40,6 +43,13 @@ export const DashboardProvider = ({ children }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [dateRange, setDateRange] = useState({ start: '', end: '' });
+  const [notifications, setNotifications] = useState([]);
+
+  const addNotification = (message, type = 'info') => {
+    const id = Date.now().toString();
+    const newNotification = { id, message, type, timestamp: new Date(), read: false };
+    setNotifications(prev => [newNotification, ...prev]);
+  };
 
   // Simulate Mock API Fetch
   useEffect(() => {
@@ -67,6 +77,23 @@ export const DashboardProvider = ({ children }) => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
 
+  // Listen for changes from other tabs (e.g. Admin changes in another tab)
+  useEffect(() => {
+    const handleStorageChange = (e) => {
+      if (e.key === 'finance_transactions') {
+        const newData = JSON.parse(e.newValue);
+        setTransactions(newData);
+        addNotification('Data updated by Admin', 'info');
+      }
+      if (e.key === 'user_role') {
+        setRole(e.newValue);
+      }
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
+  }, []);
+
   // Actions
   const addTransaction = (transaction) => {
     if (role !== 'ADMIN') return;
@@ -75,16 +102,19 @@ export const DashboardProvider = ({ children }) => {
       id: Date.now().toString(),
     };
     setTransactions(prev => [newTransaction, ...prev]);
+    addNotification('Transaction added successfully', 'success');
   };
 
   const deleteTransaction = (id) => {
     if (role !== 'ADMIN') return;
     setTransactions(prev => prev.filter(t => t.id !== id));
+    addNotification('Transaction deleted', 'warning');
   };
 
   const updateTransaction = (updated) => {
     if (role !== 'ADMIN') return;
     setTransactions(prev => prev.map(t => t.id === updated.id ? updated : t));
+    addNotification('Transaction updated successfully', 'success');
   };
 
   const exportTransactions = (format) => {
@@ -160,7 +190,10 @@ export const DashboardProvider = ({ children }) => {
     addTransaction,
     deleteTransaction,
     updateTransaction,
-    exportTransactions
+    exportTransactions,
+    notifications,
+    addNotification,
+    removeNotification: (id) => setNotifications(prev => prev.filter(n => n.id !== id))
   };
 
   return (

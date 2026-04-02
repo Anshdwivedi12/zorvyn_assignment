@@ -109,7 +109,7 @@ const TransactionList = ({ onAddClick, onEditClick }) => {
         </div>
       </div>
 
-      <div className="table-sections">
+      <div className="table-sections desktop-only">
         {groupedData.flatMap(group => [
           groupBy !== 'none' && (
             <div key={`header-${group.title}`} className="group-header animate-fade-in">
@@ -202,6 +202,57 @@ const TransactionList = ({ onAddClick, onEditClick }) => {
             </table>
           </div>
         ])}
+      </div>
+
+      <div className="mobile-only mobile-cards">
+        {groupedData.flatMap(group => [
+          groupBy !== 'none' && (
+            <div key={`header-mobile-${group.title}`} className="group-header">
+              <h3>{group.title}</h3>
+            </div>
+          ),
+          group.data.map(t => (
+            <motion.div 
+              key={`card-${t.id}`} 
+              className="transaction-card glass-card"
+              initial={{ opacity: 0, x: -10 }}
+              animate={{ opacity: 1, x: 0 }}
+            >
+              <div className="card-top">
+                <div className="card-date">
+                  {new Date(t.date).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' })}
+                </div>
+                <div className={`type-badge ${t.type} small`}>
+                  {t.type === 'income' ? <ArrowUpCircle size={12} /> : <ArrowDownCircle size={12} />}
+                  <span>{t.type}</span>
+                </div>
+              </div>
+              <div className="card-mid">
+                <p className="card-desc">{t.description}</p>
+                <div className={`amount-cell ${t.type}`}>
+                  ₹{Math.abs(t.amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                </div>
+              </div>
+              <div className="card-bottom">
+                <span className={`category-badge ${t.category.toLowerCase().replace(/\s+/g, '-')}`}>
+                  {t.category}
+                </span>
+                {role === 'ADMIN' && (
+                  <div className="card-actions">
+                    <button className="action-btn edit" onClick={() => onEditClick(t)}><Edit2 size={16} /></button>
+                    <button className="action-btn delete" onClick={() => deleteTransaction(t.id)}><Trash2 size={16} /></button>
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          ))
+        ])}
+        {filteredTransactions.length === 0 && (
+          <div className="empty-state">
+            <Search size={32} />
+            <p>No transactions</p>
+          </div>
+        )}
       </div>
 
       <style>{`
@@ -372,15 +423,102 @@ const TransactionList = ({ onAddClick, onEditClick }) => {
           background-color: var(--bg-sidebar);
           color: var(--text-primary);
         }
-        
+
+        .mobile-only { display: none; }
+
         @media (max-width: 768px) {
-          .list-toolbar {
+          .desktop-only { display: none; }
+          .mobile-only { display: block; }
+
+          .transaction-card {
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
             flex-direction: column;
+            gap: 12px;
+          }
+
+          .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+          }
+
+          .card-date {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+          }
+
+          .type-badge.small {
+            padding: 2px 8px;
+            font-size: 0.7rem;
+          }
+
+          .card-mid {
+            display: flex;
+            justify-content: space-between;
             align-items: flex-start;
           }
-          .toolbar-left, .toolbar-right {
-            width: 100%;
+
+          .card-desc {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            flex: 1;
+            margin-right: 12px;
+          }
+
+          .card-bottom {
+            display: flex;
             justify-content: space-between;
+            align-items: center;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-color);
+          }
+
+          .card-actions {
+            display: flex;
+            gap: 8px;
+          }
+
+          .list-toolbar {
+            flex-direction: column;
+            align-items: stretch;
+            padding: 16px;
+          }
+          
+          .toolbar-left {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 12px;
+          }
+
+          .filter-item {
+            justify-content: space-between;
+          }
+
+          .toolbar-right {
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+          }
+
+          .export-options {
+            border-right: none;
+            padding-right: 0;
+          }
+          
+          .add-btn span {
+            display: none;
+          }
+
+          .add-btn {
+            padding: 10px;
+            min-width: 42px;
+            justify-content: center;
           }
         }
       `}</style>
